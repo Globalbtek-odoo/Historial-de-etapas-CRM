@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_custom_subindustry_list" model="ir.ui.view">
+        <field name="name">custom.subindustry.list</field>
+        <field name="model">custom.subindustry</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_custom_subindustry_form" model="ir.ui.view">
+        <field name="name">custom.subindustry.form</field>
+        <field name="model">custom.subindustry</field>
+        <field name="arch" type="xml">
+            <form string="Subgiro">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_custom_subindustry" model="ir.actions.act_window">
+        <field name="name">Subgiro</field>
+        <field name="res_model">custom.subindustry</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_custom_subindustry"
+              name="Subgiro"
+              parent="menu_custom_catalogs"
+              action="action_custom_subindustry"
+              sequence="20"/>
+</odoo>

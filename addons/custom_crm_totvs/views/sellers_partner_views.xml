@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_custom_seller" model="ir.ui.view">
+        <field name="name">res.partner.form.custom.seller</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales_purchases']//group[@name='sale']//field[@name='user_id']" position="after">
+                <field name="custom_is_seller"
+                       string="🟢 Es vendedor"
+                       widget="boolean_toggle"
+                />
+                <field name="custom_opportunity_goal_monthly"
+                       string="🟢 Objetivo de oportunidades/mes"
+                />
+                <field name="custom_billing_goal_monthly"
+                       string="🟢 Objetivo de facturación/mes"
+                />
+                <field name="custom_seller"
+                       string="🟢 Vendedor lista completa"
+                       domain="[('custom_is_seller', '=', True)]"
+                       options="{'no_create': True, 'no_open': True}"
+                       invisible="custom_is_seller"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Notificación al equipo directivo cuando se modifica un pedido de -->
+    <!-- venta ya confirmado que todavía no tiene factura asociada. -->
+    <record id="mail_template_sale_order_modified" model="mail.template">
+        <field name="name">Venta: Pedido confirmado modificado</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <!-- Solo los destinatarios que manda el código (email_values): en
+             Odoo 19 "Destinatarios predeterminados" viene activo y agregaba al
+             cliente/proveedor del registro. -->
+        <field name="use_default_to" eval="False"/>
+
+        <field name="subject">Pedido de venta confirmado modificado - {{ object.name }}</field>
+
+        <field name="lang">{{object.partner_id.lang}}</field>
+
+        <field name="email_from">{{object.user_id.email_formatted or user.email_formatted}}</field>
+
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif;
+                        font-size: 14px;
+                        color: #333;">
+
+                <t t-set="quote_url"
+                   t-value="'%s/odoo/sales/%s' % (
+                       object.get_base_url(),
+                       object.id
+                   )"/>
+
+                <p>Hola,</p>
+
+                <p>
+                    El pedido de venta
+                    <strong>
+                        <t t-out="object.name"/>
+                    </strong>
+                    ya estaba confirmado y fue modificado.
+                </p>
+
+                <p>
+                    <strong>Cliente:</strong>
+                    <t t-out="object.partner_id.display_name"/>
+                </p>
+
+                <p>
+                    Link para consultar el pedido:
+                    <br/>
+                    <a t-att-href="quote_url">
+                        <t t-out="quote_url"/>
+                    </a>
+                </p>
+
+                <p>¡Saludos!</p>
+
+            </div>
+        </field>
+    </record>
+
+</odoo>

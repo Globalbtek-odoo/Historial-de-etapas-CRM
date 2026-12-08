@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- VISTA LISTA -->
+    <record id="view_middleware_info_list" model="ir.ui.view">
+        <field name="name">middleware.info.list</field>
+        <field name="model">middleware.info</field>
+        <field name="arch" type="xml">
+            <list string="Configuración Middleware">
+                <field name="url_middleware"/>
+                <field name="user_middleware"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- VISTA FORMULARIO -->
+    <record id="view_middleware_info_form" model="ir.ui.view">
+        <field name="name">middleware.info.form</field>
+        <field name="model">middleware.info</field>
+        <field name="arch" type="xml">
+            <form string="Configuración Middleware">
+                <sheet>
+                    <group>
+                        <field name="url_middleware"/>
+                        <field name="user_middleware"/>
+                        <field name="password_middleware"
+       password="True"
+       placeholder="Ingrese la contraseña"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACCIÓN -->
+    <record id="action_middleware_info" model="ir.actions.act_window">
+        <field name="name">Configuración Middleware</field>
+        <field name="res_model">middleware.info</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_middleware_info_list_view"
+            model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_middleware_info_list"/>
+        <field name="act_window_id" ref="action_middleware_info"/>
+    </record>
+
+    <record id="action_middleware_info_form_view"
+            model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_middleware_info_form"/>
+        <field name="act_window_id" ref="action_middleware_info"/>
+    </record>
+
+    <!-- MENÚ -->
+    <menuitem id="menu_middleware_info"
+              name="Configuración Middleware"
+              parent="menu_custom_config"
+              action="action_middleware_info"
+              sequence="10"/>
+
+</odoo>

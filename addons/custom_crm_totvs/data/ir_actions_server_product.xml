@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Producto > engranaje: dar de alta el SKU en TOTVS (Conexión 40) sin
+         confirmar un pedido de venta. Odoo 19 no permite ocultar acciones
+         del engranaje por registro: si el producto ya tiene CRMCode, la
+         acción avisa y no hace nada. -->
+    <record id="action_product_conn_40_manual" model="ir.actions.server">
+        <field name="name">Conexión de alta de SKU manualmente</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_custom_conn_40_manual()</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <!-- Producto > engranaje: reenviar la modificación del SKU a TOTVS
+         (Conexión 39). Solo productos con CRMCode. -->
+    <record id="action_product_conn_39_manual" model="ir.actions.server">
+        <field name="name">Conexión de modificación de SKU manualmente</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_custom_conn_39_manual()</field>
+        <field name="sequence">11</field>
+    </record>
+</odoo>

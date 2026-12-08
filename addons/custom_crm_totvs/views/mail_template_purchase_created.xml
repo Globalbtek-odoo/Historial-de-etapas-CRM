@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Compras: orden de compra a proveedor recibida por el endpoint de
+         TOTVS o confirmada a mano en Compras. -->
+    <record id="mail_template_purchase_created" model="mail.template">
+        <field name="name">Compras: Orden de compra a proveedor agregada</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <!-- Solo los destinatarios que manda el código (email_values): en
+             Odoo 19 "Destinatarios predeterminados" viene activo y agregaba al
+             cliente/proveedor del registro. -->
+        <field name="use_default_to" eval="False"/>
+
+        <field name="subject">Orden de compra a proveedor agregada - {{ object.name }}</field>
+
+        <field name="email_from">{{object.user_id.email_formatted or user.email_formatted}}</field>
+
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif;
+                        font-size: 14px;">
+
+                <t t-set="order_url"
+                   t-value="'%s/odoo/purchase.order/%s' % (object.get_base_url(), object.id)"/>
+
+                <p>Hola,</p>
+
+                <p>
+                    Se agregó la orden de compra
+                    <strong><t t-out="object.name"/></strong>.
+                </p>
+
+                <p>
+                    Proveedor:
+                    <strong><t t-out="object.partner_id.name or ''"/></strong>
+                    <br/>
+                    Total:
+                    <strong><t t-out="format_amount(object.amount_total, object.currency_id)"/></strong>
+                    <br/>
+                    Origen:
+                    <strong><t t-out="ctx.get('custom_notification_source') or ctx.get('purchase_created_source') or ''"/></strong>
+                    <t t-if="object.custom_project_code">
+                        <br/>
+                        Código proyecto TOTVS:
+                        <strong><t t-out="object.custom_project_code"/></strong>
+                    </t>
+                    <t t-if="object.custom_sale_order_id">
+                        <br/>
+                        Orden de venta asociada:
+                        <strong><t t-out="object.custom_sale_order_id.name"/></strong>
+                    </t>
+                </p>
+
+                <p>
+                    Para revisarla, entra al siguiente link:
+                    <br/>
+                    <a t-att-href="order_url"><t t-out="order_url"/></a>
+                </p>
+
+            </div>
+        </field>
+    </record>
+
+</odoo>

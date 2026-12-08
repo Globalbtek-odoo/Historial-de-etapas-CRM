@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  odoo:
+    image: odoo:19
+    container_name: odoo19
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+      - "8072:8072"
+    volumes:
+      - ./custom-config:/etc/odoo/
+      - odoo-web-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+      - ./enterprise-addons:/mnt/enterprise-addons
+      - ./logs:/var/log/odoo
+    environment:
+      PROXY_MODE: 1  # Soporte para HTTPS
+
+  db:
+    image: postgres:15
+    container_name: odoo19-db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: strong_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+
+  adminer:
+    image: adminer
+    ports:
+      - "8080:8080"
+
+volumes:
+  odoo-web-data:
+  odoo-db-data:

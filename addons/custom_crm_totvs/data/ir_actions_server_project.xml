@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Proyecto > engranaje: reintentar el alta del proyecto en TOTVS
+         (Conexión 42) cuando falló al confirmar la venta. Odoo 19 no permite
+         ocultar acciones del engranaje por registro: si el proyecto ya tiene
+         Código proyecto TOTVS, la acción avisa y no hace nada. -->
+    <record id="action_project_conn_42_manual" model="ir.actions.server">
+        <field name="name">Conexión de alta de proyecto manualmente</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="binding_model_id" ref="project.model_project_project"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_custom_conn_42_manual()</field>
+    </record>
+</odoo>

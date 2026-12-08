@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_report_search_custom_seller" model="ir.ui.view">
+        <field name="name">sale.report.search.custom.seller</field>
+        <field name="model">sale.report</field>
+        <field name="inherit_id" ref="sale.view_order_product_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="custom_seller" string="🟢 Vendedor lista completa"/>
+                <field name="custom_business_group_id" string="🟢 Grupo Empresarial"/>
+            </xpath>
+            <xpath expr="//filter[@name='User']" position="after">
+                <filter string="🟢 Vendedor lista completa"
+                        name="custom_seller"
+                        context="{'group_by':'custom_seller'}"/>
+                <filter string="🟢 Grupo Empresarial"
+                        name="custom_business_group"
+                        context="{'group_by':'custom_business_group_id'}"/>
+                <filter string="🟢 Tipo de cliente"
+                        name="custom_customer_type"
+                        context="{'group_by':'custom_customer_type'}"/>
+            </xpath>
+            <xpath expr="//filter[@name='status']" position="after">
+                <filter string="🟢 Fecha de instalación de proyecto / suministro"
+                        name="custom_project_installation_week"
+                        context="{'group_by':'custom_project_installation_date:week'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_report_list_custom_seller" model="ir.ui.view">
+        <field name="name">sale.report.list.custom.seller</field>
+        <field name="model">sale.report</field>
+        <field name="inherit_id" ref="sale.sale_report_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="custom_seller" string="🟢 Vendedor lista completa" optional="show"/>
+                <field name="custom_delivered_price" string="🟢 Precio entregado" optional="hide" sum="Total"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_report_pivot_custom_seller" model="ir.ui.view">
+        <field name="name">sale.report.pivot.custom.seller</field>
+        <field name="model">sale.report</field>
+        <field name="inherit_id" ref="sale.view_order_product_pivot"/>
+        <field name="arch" type="xml">
+            <!-- Default = "Rastreo por vendedor" (mismos ejes que tracking_by_salesperson en sale_report_quick_pivot.js) -->
+            <xpath expr="//field[@name='date'][@type='row']" position="replace"/>
+            <xpath expr="//field[@name='product_uom_qty'][@type='measure']" position="replace">
+                <field name="price_subtotal" type="measure"/>
+            </xpath>
+            <xpath expr="//field[@name='team_id']" position="replace">
+                <field name="date" interval="month" type="col"/>
+                <field name="state" type="row"/>
+                <field name="user_id" type="row"/>
+                <field name="custom_customer_type" type="row"/>
+                <field name="custom_seller" type="col" invisible="1"/>
+                <field name="custom_business_group_id" type="col" invisible="1"/>
+                <field name="custom_project_installation_date" type="col" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

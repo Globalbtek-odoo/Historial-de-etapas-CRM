@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_custom_calendar_evidence,access_custom_calendar_evidence,model_custom_calendar_evidence,base.group_user,1,1,1,1
+access_custom_calendar_evidence_wizard,access_custom_calendar_evidence_wizard,model_custom_calendar_evidence_wizard,base.group_user,1,1,1,1
+access_custom_calendar_evidence_wizard_line,access_custom_calendar_evidence_wizard_line,model_custom_calendar_evidence_wizard_line,base.group_user,1,1,1,1

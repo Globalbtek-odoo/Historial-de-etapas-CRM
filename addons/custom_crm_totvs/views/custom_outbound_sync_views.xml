@@ -1,0 +1,60 @@
+<odoo>
+    <!-- LIST VIEW -->
+    <record id="view_custom_outbound_sync_list" model="ir.ui.view">
+        <field name="name">custom.outbound.sync.list</field>
+        <field name="model">custom.outbound.sync</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="connection_name"/>
+                <field name="last_sync_date"/>
+                <field name="last_status"/>
+                <field name="records_sent"/>
+                <field name="records_processed"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_custom_outbound_sync_form" model="ir.ui.view">
+        <field name="name">custom.outbound.sync.form</field>
+        <field name="model">custom.outbound.sync</field>
+        <field name="arch" type="xml">
+            <form string="Conexión saliente">
+                <sheet>
+                    <group>
+                        <field name="connection_name"/>
+                        <field name="last_sync_date"/>
+                        <field name="last_status"/>
+                        <field name="records_sent"/>
+                        <field name="records_processed"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_custom_outbound_sync" model="ir.actions.act_window">
+        <field name="name">Conexiones (log)</field>
+        <field name="res_model">custom.outbound.sync</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">
+                Aquí aparece un registro por cada conexión saliente a TOTVS
+                (Conexión 13, 24, 39, 40, 42, 43, 35, 36, 47). Abre uno y
+                revisa su chatter para ver el detalle (payload/respuesta) de
+                cada llamada — útil sobre todo para las conexiones sin un
+                registro de negocio propio donde colgar el log (ej. Conexión
+                13, catálogo de TES).
+            </p>
+        </field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_custom_outbound_sync"
+              name="Conexiones (log)"
+              parent="menu_custom_logs"
+              action="action_custom_outbound_sync"
+              sequence="20"/>
+</odoo>

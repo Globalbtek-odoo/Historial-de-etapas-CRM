@@ -1,0 +1,604 @@
+<odoo>
+    <record id="view_order_form_inherit_custom_approver" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.custom.approver</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">999</field>
+        <field name="arch" type="xml">
+
+            <!-- Campos auxiliares invisibles -->
+            <xpath expr="//header" position="inside">
+                <field name="is_sale_approver" invisible="1"/>
+                <field name="custom_approval_state" invisible="1"/>
+                <field name="custom_has_posted_invoice" invisible="1"/>
+                <field name="custom_has_purchase_order" invisible="1"/>
+                <field name="custom_requote_count" invisible="1"/>
+                <field name="custom_margin_requires_approval" invisible="1"/>
+                <field name="custom_is_government_client" invisible="1"/>
+                <field name="custom_government_requires_approval" invisible="1"/>
+            </xpath>
+
+            <!-- Cotización hija de Gobierno: enlace al folio que se duplicó. -->
+            <xpath expr="//div[hasclass('oe_title')]/h1"
+                   position="after">
+                <div class="text-muted mb-2"
+                     style="font-size: 1.25rem;"
+                     invisible="not custom_parent_order_id">
+                    <span>Folio padre: </span>
+                    <field name="custom_parent_order_id"
+                           class="oe_inline"
+                           readonly="1"
+                           options="{'no_create': True, 'no_create_edit': True}"/>
+                </div>
+            </xpath>
+
+            <!-- ID del pedido en TOTVS (Conexión 35), debajo del folio. -->
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <group invisible="not custom_totvs_order_id">
+                    <field name="custom_totvs_order_id" string="🟢 ID TOTVS" readonly="1"/>
+                </group>
+            </xpath>
+
+            <!-- Campo Autocompletar: visible solo en cotizaciones (draft/sent) -->
+            <xpath expr="//group[@name='partner_details']//field[@name='partner_id']" position="before">
+                <field name="custom_autocomplete_order_id"
+                       string="🟢 Autocompletar"
+                       options="{'no_create': True, 'no_open': True}"
+                       invisible="state not in ['draft', 'sent']"/>
+                <field name="custom_business_group_id"
+                       string="🟢 Grupo Empresarial"
+                       invisible="not custom_business_group_id"/>
+            </xpath>
+
+            <xpath expr="//group[@name='partner_details']//field[@name='partner_id']" position="after">
+                <field name="custom_customer_type" string="🟢 Tipo de cliente"/>
+                <field name="custom_seller"
+                       string="🟢 Vendedor lista completa"
+                       domain="[('custom_is_seller', '=', True)]"
+                       options="{'no_create': True, 'no_open': True}"
+                       readonly="state in ['cancel', 'sale']"/>
+            </xpath>
+
+            <xpath expr="//group[@name='partner_details']//field[@name='partner_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
+            </xpath>
+
+            <!-- Confirmar #1: normalmente visible cuando state = sent -->
+            <xpath expr="//header/button[@name='action_confirm'][1]" position="attributes">
+                <attribute name="invisible"
+                           add="(custom_margin_requires_approval or custom_government_requires_approval) and custom_approval_state != 'approved'"
+                           separator=" or "/>
+            </xpath>
+            <!-- Ocultar los dos botones estándar para evitar que otras
+                 condiciones de estado oculten o dupliquen "Enviar". -->
+            <xpath expr="//header/button[@id='quotation_send_primary']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//header/button[@id='quotation_send']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Un solo botón siempre visible en borrador, cotización y
+                 venta. action_quotation_send valida margen y Gobierno. -->
+            <xpath expr="//header/button[@id='quotation_send_primary']"
+                   position="after">
+                <button id="custom_quotation_send_always"
+                        name="action_quotation_send"
+                        string="Enviar"
+                        type="object"
+                        class="btn-primary"
+                        data-hotkey="g"
+                        context="{
+                            'validate_analytic': True,
+                            'check_document_layout': True
+                        }"
+                        invisible="state not in ('draft', 'sent', 'sale')"/>
+            </xpath>
+            <!-- Confirmar #2: normalmente visible cuando state = draft -->
+            <xpath expr="//header/button[@name='action_confirm'][2]" position="attributes">
+                <attribute name="invisible"
+                           add="(custom_margin_requires_approval or custom_government_requires_approval) and custom_approval_state != 'approved'"
+                           separator=" or "/>
+            </xpath>
+
+            <!-- Botón Solicitar aprobación -->
+            <xpath expr="//header/button[@name='action_confirm'][1]" position="after">
+                <button name="action_request_approval"
+                        string="Solicitar aprobación"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state not in ('draft', 'sent') or not (custom_margin_requires_approval or custom_government_requires_approval) or custom_approval_state not in ('not_requested', 'rejected')"/>
+            </xpath>
+
+            <!-- Botón Aprobar -->
+            <xpath expr="//header/button[@name='action_request_approval']" position="after">
+                <button name="action_approve_request"
+                        string="Aprobar"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state not in ('draft', 'sent') or not is_sale_approver or custom_approval_state != 'pending'"/>
+            </xpath>
+
+            <!-- Botón Rechazar -->
+            <xpath expr="//header/button[@name='action_approve_request']" position="after">
+                <button name="action_reject_request"
+                        string="Rechazar"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state not in ('draft', 'sent') or not is_sale_approver or custom_approval_state != 'pending'"/>
+            </xpath>
+
+            <!-- Badge del estado de aprobación -->
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="custom_approval_state"
+                       widget="badge"
+                       readonly="1"
+                       invisible="custom_approval_state == 'not_requested'"/>
+            </xpath>
+
+            <!-- Órdenes de compra que TOTVS ligó a esta venta (id_odoo_pv) -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_custom_opportunity"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-star"
+                        invisible="not opportunity_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Oportunidad</span>
+                    </div>
+                </button>
+                <button name="action_view_custom_purchase_orders"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-shopping-cart"
+                        groups="purchase.group_purchase_user"
+                        invisible="not custom_purchase_order_count">
+                    <field name="custom_purchase_order_count" widget="statinfo" string="Órdenes de compra"/>
+                </button>
+            </xpath>
+
+            <!-- Pedido con factura de cliente u orden de compra a proveedor: no se modifica -->
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0 text-center" role="alert"
+                     invisible="not (custom_has_posted_invoice or custom_has_purchase_order) or state not in ('sale', 'done')">
+                    TOTVS bloquea la modificación de pedidos de venta (PV) que tengan asociado alguno de estos documentos:
+                    1. Orden de compra (OC) a proveedor, 2. Orden de producción, 3. Solicitud de almacén.
+                    <span invisible="not custom_has_posted_invoice">Este pedido ya tiene factura de cliente.</span>
+                    <span invisible="not custom_has_purchase_order">Este pedido ya tiene orden de compra a proveedor.</span>
+                </div>
+            </xpath>
+            <!-- Todos los campos quedan de solo lectura: SaleOrderCustom.get_view() -->
+
+            <!-- Tipo de cambio de las monedas extranjeras usadas en las líneas -->
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="custom_exchange_rate_ids"
+                       string="🟢 Moneda"
+                       invisible="not custom_exchange_rate_ids"
+                       readonly="state == 'cancel'">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="currency_id" string="Moneda" readonly="1" force_save="1"
+                               options="{'no_open': True}"/>
+                        <field name="exchange_rate" string="Tipo de cambio"/>
+                    </list>
+                </field>
+            </xpath>
+
+            <!-- Margen acumulado de las líneas, debajo del Total -->
+            <xpath expr="//group[@name='sale_total']//field[@name='tax_totals']" position="after">
+                <field name="custom_total_margin_percent"
+                       string="🟢 Margen de utilidad total (%)"
+                       readonly="1"
+                       decoration-danger="custom_margin_requires_approval"
+                       decoration-success="not custom_margin_requires_approval"/>
+                <field name="custom_total_delivered_price"
+                       string="🟢 Total precio entregado"
+                       readonly="1"
+                       invisible="state != 'sale'"/>
+            </xpath>
+            
+            <xpath expr="//page[last()]" position="after">
+                <page string="🟢 TOTVS" name="totvs_project_tab">
+
+                    <group string="PROYECTOS">
+                        <field
+                            name="custom_customer_po_number"
+                            string="🟢 Orden de compra del cliente"
+                        />
+                        <field
+                            name="custom_customer_po_file"
+                            filename="custom_customer_po_filename"
+                            string="🟢 (Archivo) Orden de compra del cliente"
+                        />
+                        <field name="custom_customer_po_filename" invisible="1"/>
+
+                        <field
+                            name="custom_project_id"
+                            string="🟢 Nombre del Proyecto"
+                            options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"
+                        />
+
+                        <field
+                            name="custom_project_code"
+                            string="🟢 Código proyecto TOTVS"
+                            readonly="1"
+                            force_save="1"
+                        />
+
+                        <field name="custom_project_name" invisible="1" force_save="1"/>
+
+                        <field
+                            name="custom_project_type"
+                            string="🟢 Tipo de proyecto"
+                        />
+
+                        <field
+                            name="custom_project_estimated_amount"
+                            string="🟢 Monto total de orden de compra del cliente"
+                        />
+
+                        <field
+                            name="custom_project_installation_date"
+                            string="🟢 Fecha de instalación de proyecto / suministro"
+                        />
+
+                        <field
+                            name="custom_supplier_purchase_date"
+                            string="🟢 Fecha de compra al proveedor"
+                        />
+                    </group>
+
+                    <!-- Conexiones 60/61/62: código que devuelve TOTVS al dar de
+                         alta la solicitud al almacén. -->
+                    <group string="SOLICITUD AL ALMACÉN">
+                        <field name="custom_vendor_po_sync_log"
+                               string="🟢 CÓDIGO SOLICITUD AL ALMACÉN TOTVS"
+                               readonly="1"/>
+                        <field name="custom_vendor_po_sync_status"
+                               string="🟢 Estatus"
+                               readonly="1"/>
+                    </group>
+
+                    <group string="CANCELACIÓN">
+                        <field name="custom_cancellation_reason"
+                               string="🟢 Motivo de cancelación"
+                               placeholder="Describe el motivo antes de cancelar la cotización"
+                               readonly="state == 'cancel'"/>
+                    </group>
+
+                    <group string="SOLICITAR FACTURA"
+                           invisible="state not in ('sale', 'done')">
+                        <field name="custom_invoice_requested"
+                               string="🟢 Solicitar Factura"/>
+                        <field name="custom_invoice_requested_at"
+                               string="🟢 Fecha de solicitud de factura"
+                               invisible="not custom_invoice_requested"/>
+                        <field name="custom_invoice_requested_by_id"
+                               string="🟢 Quien solicitó la factura"
+                               invisible="not custom_invoice_requested"/>
+                        <field name="custom_invoice_requested_notified_to"
+                               string="🟢 Se notificó a"
+                               invisible="not custom_invoice_requested"/>
+                    </group>
+
+                    <group string="FACTURA EN EL PORTAL DE PROVEEDOR DEL CLIENTE"
+                           invisible="state not in ('sale', 'done')">
+                        <field name="custom_portal_invoice_uploaded"
+                               string="🟢 Factura en el portal de proveedor del cliente"/>
+                        <field name="custom_portal_invoice_uploaded_at"
+                               string="🟢 Fecha de subida en el portal de proveedor del cliente"
+                               invisible="not custom_portal_invoice_uploaded"/>
+                        <field name="custom_portal_invoice_uploaded_by_id"
+                               string="🟢 Quien realizó la carga de la factura"
+                               invisible="not custom_portal_invoice_uploaded"/>
+                    </group>
+
+
+
+                    <group
+                        string="Documentos y gastos relacionados con el proyecto"
+                        col="2"
+                    >
+                        <field
+                            name="custom_project_file_1"
+                            filename="custom_project_file_1_filename"
+                            string="🟢 Archivo 1"
+                        />
+                        <field
+                            name="custom_project_file_1_filename"
+                            invisible="1"
+                        />
+
+                        <field
+                            name="custom_project_file_2"
+                            filename="custom_project_file_2_filename"
+                            string="🟢 Archivo 2"
+                        />
+                        <field
+                            name="custom_project_file_2_filename"
+                            invisible="1"
+                        />
+
+                        <field
+                            name="custom_project_file_3"
+                            filename="custom_project_file_3_filename"
+                            string="🟢 Archivo 3"
+                        />
+                        <field
+                            name="custom_project_file_3_filename"
+                            invisible="1"
+                        />
+
+                        <field
+                            name="custom_project_file_4"
+                            filename="custom_project_file_4_filename"
+                            string="🟢 Archivo 4"
+                        />
+                        <field
+                            name="custom_project_file_4_filename"
+                            invisible="1"
+                        />
+
+                        <field
+                            name="custom_project_file_5"
+                            filename="custom_project_file_5_filename"
+                            string="🟢 Archivo 5"
+                        />
+                        <field
+                            name="custom_project_file_5_filename"
+                            invisible="1"
+                        />
+                    </group>
+
+                    <group
+                        string="Archivos complementarios, proyecto requiere instalación"
+                        col="2"
+                    >
+                        <field
+                            name="custom_requires_additional_project_docs"
+                            string="🟢 ¿Se requiere documentación adicional del área de proyectos?"
+                        />
+
+                        <field
+                            name="custom_installation_file_1"
+                            filename="custom_installation_file_1_filename"
+                            string="🟢 Archivo 1"
+                            invisible="not custom_requires_additional_project_docs"
+                        />
+                        <field
+                            name="custom_installation_file_1_filename"
+                            invisible="1"
+                        />
+
+                        <field
+                            name="custom_installation_file_2"
+                            filename="custom_installation_file_2_filename"
+                            string="🟢 Archivo 2"
+                            invisible="not custom_requires_additional_project_docs"
+                        />
+                        <field
+                            name="custom_installation_file_2_filename"
+                            invisible="1"
+                        />
+
+                        <field
+                            name="custom_installation_file_3"
+                            filename="custom_installation_file_3_filename"
+                            string="🟢 Archivo 3"
+                            invisible="not custom_requires_additional_project_docs"
+                        />
+                        <field
+                            name="custom_installation_file_3_filename"
+                            invisible="1"
+                        />
+                    </group>
+
+                </page>
+            </xpath>
+
+            <!-- Pestaña Gobierno: solo visible si el contacto es tipo
+                 "Proyectos Gobierno". Permite adjuntar hasta 5 archivos a
+                 nivel cotización. -->
+            <xpath expr="//page[last()]" position="after">
+                <page string="🟢 Gobierno" name="totvs_government_tab"
+                      invisible="not custom_is_government_client">
+                    <field name="custom_government_bidding" invisible="1"/>
+                    <group>
+                        <field name="custom_gov_file_1" filename="custom_gov_file_1_filename" string="🟢 Archivo 1"/>
+                        <field name="custom_gov_file_1_filename" invisible="1"/>
+                        <field name="custom_gov_file_2" filename="custom_gov_file_2_filename" string="🟢 Archivo 2"/>
+                        <field name="custom_gov_file_2_filename" invisible="1"/>
+                        <field name="custom_gov_file_3" filename="custom_gov_file_3_filename" string="🟢 Archivo 3"/>
+                        <field name="custom_gov_file_3_filename" invisible="1"/>
+                        <field name="custom_gov_file_4" filename="custom_gov_file_4_filename" string="🟢 Archivo 4"/>
+                        <field name="custom_gov_file_4_filename" invisible="1"/>
+                        <field name="custom_gov_file_5" filename="custom_gov_file_5_filename" string="🟢 Archivo 5"/>
+                        <field name="custom_gov_file_5_filename" invisible="1"/>
+                    </group>
+
+                    <!-- Solo Gobierno CON licitación. -->
+                    <group string="Confirmación de fallo de licitación"
+                           col="2"
+                           invisible="not custom_government_bidding">
+                        <field name="custom_gov_file_evidence" filename="custom_gov_file_evidence_filename"
+                               string="🟢 Evidencia de licitación ganada"/>
+                        <field name="custom_gov_file_evidence_filename" invisible="1"/>
+
+                        <field name="custom_gov_award_confirmation_file_1"
+                               filename="custom_gov_award_confirmation_file_1_filename"
+                               string="🟢 Archivo 1"/>
+                        <field name="custom_gov_award_confirmation_file_1_filename"
+                               invisible="1"/>
+
+                        <field name="custom_gov_award_confirmation_file_2"
+                               filename="custom_gov_award_confirmation_file_2_filename"
+                               string="🟢 Archivo 2"/>
+                        <field name="custom_gov_award_confirmation_file_2_filename"
+                               invisible="1"/>
+                    </group>
+                </page>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']//form//field[@name='tax_ids']" position="before">
+                <field name="custom_tes_group_id"
+                       string="🟢 TES salida (TS)"
+                       domain="[('custom_active', '=', True), ('custom_movement_type', 'in', ['salida', 'ambos'])]"
+                       required="not display_type and custom_item_destination != 'purchase_vendor'"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="custom_tes_group_te_id"
+                       string="🟢 TES entrada (TE)"
+                       domain="[('custom_active', '=', True), ('custom_movement_type', 'in', ['entrada', 'ambos'])]"
+                       required="not display_type and custom_item_destination in ('purchase_vendor', 'invoice_customer_purchase_vendor')"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="custom_invoice_date" string="🟢 Fecha de facturación"/>
+                <field name="custom_vendor_delivery_date"
+                       string="🟢 Fecha estimada de entrega Proveedor"
+                       required="not display_type and custom_item_destination in ('purchase_vendor', 'invoice_customer_purchase_vendor')"/>
+                <field name="custom_item_destination" string="🟢 Destino de la partida"/>
+            </xpath>
+
+            <xpath expr="//field[@name='order_line']//list//field[@name='tax_ids']" position="before">
+                <field name="custom_tes_group_id"
+                       string="🟢 TES salida (TS)"
+                       domain="[('custom_active', '=', True), ('custom_movement_type', 'in', ['salida', 'ambos'])]"
+                       required="not display_type and custom_item_destination != 'purchase_vendor'"
+                       optional="show"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="custom_tes_group_te_id"
+                       string="🟢 TES entrada (TE)"
+                       domain="[('custom_active', '=', True), ('custom_movement_type', 'in', ['entrada', 'ambos'])]"
+                       required="not display_type and custom_item_destination in ('purchase_vendor', 'invoice_customer_purchase_vendor')"
+                       optional="show"
+                       invisible="display_type"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="custom_invoice_date"
+                       string="🟢 Fecha de facturación"
+                       optional="show"
+                       invisible="display_type"/>
+                <field name="custom_vendor_delivery_date"
+                       string="🟢 Fecha estimada de entrega Proveedor"
+                       required="not display_type and custom_item_destination in ('purchase_vendor', 'invoice_customer_purchase_vendor')"
+                       optional="show"
+                       invisible="display_type"/>
+                <field name="custom_item_destination"
+                       string="🟢 Destino de la partida"
+                       optional="show"
+                       invisible="display_type"/>
+                <field name="custom_vendor_po_number"
+                       string="🟢 Solicitud de almacén TOTVS"
+                       optional="hide"
+                       invisible="display_type"/>
+            </xpath>
+
+            <!-- Ciclos de recotización: mostrar encima del área del chatter -->
+            <xpath expr="//chatter" position="before">
+                <field name="custom_requote_count_display"
+                       invisible="custom_requote_count == 0"
+                       readonly="1"
+                       nolabel="1"
+                       class="fw-bold ms-3 mb-2"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Almacén editable también en pedido confirmado: viaja en
+         warehouse_code (Conexiones 35/36). Las entregas ya generadas no
+         cambian de almacén. -->
+    <record id="view_order_form_custom_warehouse_editable" model="ir.ui.view">
+        <field name="name">sale.order.form.custom.warehouse.editable</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
+        <field name="arch" type="xml">
+            <field name="warehouse_id" position="attributes">
+                <attribute name="readonly">state == 'cancel'</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Columna "Ciclos de recotización" en todas las listas de sale.order -->
+    <record id="view_sale_order_tree_custom_requote_count" model="ir.ui.view">
+        <field name="name">sale.order.tree.custom.requote.count</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <!-- ID TOTVS (Conexión 35) junto al Número: vacío = sin sincronizar. -->
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="custom_totvs_order_id" string="🟢 ID TOTVS" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='amount_total']" position="before">
+                <field name="custom_requote_count"
+                       string="Ciclos de recotización"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Ocultar "Nuevo" en Ventas > Órdenes, Ventas > Cotizaciones y CRM > Ventas > Mis cotizaciones -->
+    <record id="sale_order_list_upload_no_create" model="ir.ui.view">
+        <field name="name">sale.order.list.upload.no.create</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_list_upload"/>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="create">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_quotation_tree_no_create" model="ir.ui.view">
+        <field name="name">sale.order.list.quotation.no.create</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="create">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- El "Nuevo" dentro del formulario de una orden/cotización se oculta en
+         static/src/js/sale_order_form_no_new.js, no con create="0": en Odoo 19
+         create="0" en el formulario también quita "Duplicar" del engranaje,
+         que se usa para la cotización hija ("Folio padre"). -->
+
+    <!-- Ocultar "Crear factura" para todos. Para soporte urgente se puede
+         volver a mostrar con Studio (quitar "Invisible" del botón). -->
+    <record id="view_order_form_hide_create_invoice" model="ir.ui.view">
+        <field name="name">sale.order.form.hide.create.invoice</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@id='create_invoice']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='create_invoice_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_tree_hide_create_invoice" model="ir.ui.view">
+        <field name="name">sale.order.list.hide.create.invoice</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='%(sale.action_view_sale_advance_payment_inv)d']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_kanban_no_create" model="ir.ui.view">
+        <field name="name">sale.order.kanban.no.create</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sale_order_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="/kanban" position="attributes">
+                <attribute name="create">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

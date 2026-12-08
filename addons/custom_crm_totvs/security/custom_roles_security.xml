@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Roles personalizados (matriz de accesos CRM CRM 07/10/2026). Se
+         asignan desde el campo "Rol personalizado" del usuario
+         (res.users.custom_role), que pone al usuario en uno de estos grupos.
+         Fase 1: visibilidad "Solo propios" del Vendedor. Los botones y
+         campos bloqueados por rol quedan para la fase 2. -->
+
+    <record id="group_role_admin_comercial" model="res.groups">
+        <field name="name">Rol: Admin. Comercial</field>
+        <field name="implied_ids" eval="[Command.link(ref('sales_team.group_sale_salesman_all_leads'))]"/>
+    </record>
+
+    <record id="group_role_vendedor" model="res.groups">
+        <field name="name">Rol: Vendedor</field>
+        <!-- group_product_manager: el vendedor base solo puede leer productos;
+             sin este grupo no podría darlos de alta.
+             group_project_user: app Proyecto y tareas (CRM, 04/12/2026). -->
+        <field name="implied_ids" eval="[Command.link(ref('sales_team.group_sale_salesman')), Command.link(ref('product.group_product_manager')), Command.link(ref('project.group_project_user'))]"/>
+    </record>
+
+    <record id="group_role_gerente" model="res.groups">
+        <field name="name">Rol: Gerente Comercial</field>
+        <field name="implied_ids" eval="[Command.link(ref('sales_team.group_sale_salesman_all_leads'))]"/>
+    </record>
+
+    <record id="group_role_direccion" model="res.groups">
+        <field name="name">Rol: Dirección</field>
+        <field name="implied_ids" eval="[Command.link(ref('sales_team.group_sale_salesman_all_leads'))]"/>
+    </record>
+
+    <!-- CRM, ventas y su reporte: Odoo ya restringe al Vendedor (grupo
+         "Usuario: solo mis documentos") a lo que tiene como Vendedor
+         estándar. Estas reglas se suman (OR) a las de Odoo para que también
+         vea lo que tiene como "Vendedor lista completa". -->
+    <record id="rule_role_vendedor_crm_lead" model="ir.rule">
+        <field name="name">Rol Vendedor: oportunidades por Vendedor lista completa</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="domain_force">[('custom_seller', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[Command.link(ref('group_role_vendedor'))]"/>
+    </record>
+
+    <record id="rule_role_vendedor_sale_order" model="ir.rule">
+        <field name="name">Rol Vendedor: pedidos por Vendedor lista completa</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="domain_force">[('custom_seller', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[Command.link(ref('group_role_vendedor'))]"/>
+    </record>
+
+    <record id="rule_role_vendedor_sale_order_line" model="ir.rule">
+        <field name="name">Rol Vendedor: líneas de pedido por Vendedor lista completa</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="domain_force">[('order_id.custom_seller', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[Command.link(ref('group_role_vendedor'))]"/>
+    </record>
+
+    <record id="rule_role_vendedor_sale_report" model="ir.rule">
+        <field name="name">Rol Vendedor: análisis de ventas por Vendedor lista completa</field>
+        <field name="model_id" ref="sale.model_sale_report"/>
+        <field name="domain_force">[('custom_seller', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[Command.link(ref('group_role_vendedor'))]"/>
+    </record>
+
+    <!-- Contactos: Odoo no trae reglas por grupo para res.partner, así que
+         esta regla sí restringe al Vendedor. Ve sus clientes (por Vendedor
+         lista completa de la empresa) y lo que él creó; además, lo que
+         necesita para trabajar sin errores: usuarios internos, vendedores,
+         proveedores y las empresas propias. -->
+    <record id="rule_role_vendedor_res_partner" model="ir.rule">
+        <field name="name">Rol Vendedor: solo sus contactos</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <!-- Clientes sin vendedor asignado (ni "Vendedor" ni "Vendedor lista
+             completa") los ven todos los vendedores, para que no los
+             den de alta otra vez creyendo que no existen. -->
+        <field name="domain_force">['|', '|', '|', '|', '|', '|', '|',
+            ('commercial_partner_id.custom_seller', '=', user.partner_id.id),
+            ('commercial_partner_id.user_id', '=', user.id),
+            '&amp;', ('commercial_partner_id.custom_seller', '=', False), ('commercial_partner_id.user_id', '=', False),
+            ('create_uid', '=', user.id),
+            ('partner_share', '=', False),
+            ('custom_is_seller', '=', True),
+            ('supplier_rank', '>', 0),
+            ('id', 'in', user.company_ids.partner_id.ids)]</field>
+        <field name="groups" eval="[Command.link(ref('group_role_vendedor'))]"/>
+    </record>
+
+    <!-- Citas: Odoo le da a todo empleado una regla de
+         "ver todo" y las reglas por grupo se combinan con OR, así que una
+         regla de grupo no restringiría. Son reglas globales que solo filtran
+         cuando el usuario tiene el rol Vendedor; al resto no le cambian nada. -->
+    <record id="rule_role_vendedor_calendar_event" model="ir.rule">
+        <field name="name">Rol Vendedor: solo sus citas</field>
+        <field name="model_id" ref="calendar.model_calendar_event"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.has_group('custom_crm_totvs.group_role_vendedor') else ['|', ('user_id', '=', user.id), ('partner_ids', 'in', [user.partner_id.id])]</field>
+    </record>
+
+    <!-- Proyectos: el vendedor ve y edita cualquier proyecto (CRM
+         01/12/2026 y 04/12/2026). Reglas de grupo se combinan con OR: abre
+         también los proyectos con privacidad "Solo seguidores" que la regla
+         nativa de empleados oculta. -->
+    <record id="rule_role_vendedor_project_read_all" model="ir.rule">
+        <field name="name">Rol Vendedor: ver y editar todos los proyectos</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('group_role_vendedor'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="access_project_project_role_vendedor" model="ir.model.access">
+        <field name="name">project.project rol vendedor (lectura y edición)</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="group_id" ref="group_role_vendedor"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Tareas de cualquier proyecto (CRM 04/12/2026). -->
+    <record id="rule_role_vendedor_project_task_all" model="ir.rule">
+        <field name="name">Rol Vendedor: tareas de todos los proyectos</field>
+        <field name="model_id" ref="project.model_project_task"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('group_role_vendedor'))]"/>
+    </record>
+</odoo>

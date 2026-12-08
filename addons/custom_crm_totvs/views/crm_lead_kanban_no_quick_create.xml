@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- "Nuevo" del kanban de oportunidades abre el formulario completo en
+         vez del mini-formulario de creación rápida: en este último el campo
+         Contacto no muestra las empresas y se estaban creando duplicados.
+         El "+" de cada columna se redirige al formulario completo en
+         static/src/js/crm_kanban_full_form.js. -->
+    <record id="crm_case_kanban_view_leads_full_form" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.full.form</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="/kanban" position="attributes">
+                <attribute name="on_create"></attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

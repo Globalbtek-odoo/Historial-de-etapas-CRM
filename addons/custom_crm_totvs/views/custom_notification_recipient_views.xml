@@ -1,0 +1,192 @@
+<odoo>
+    <!-- LIST VIEW -->
+    <record id="view_custom_notification_recipient_list" model="ir.ui.view">
+        <field name="name">custom.notification.recipient.list</field>
+        <field name="model">custom.notification.recipient</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="user_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_custom_notification_recipient_form" model="ir.ui.view">
+        <field name="name">custom.notification.recipient.form</field>
+        <field name="model">custom.notification.recipient</field>
+        <field name="arch" type="xml">
+            <form string="Destinatario de notificación">
+                <sheet>
+                    <group>
+                        <field name="user_id"/>
+                        <field name="notification_type" invisible="1"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION: Notificar ventas confirmadas (Comercial): comercial,
+         instalación comercial, no comercial, intercompañía o sin tipo -->
+    <record id="action_custom_notify_sale_confirmed" model="ir.actions.act_window">
+        <field name="name">Notificar ventas confirmadas (Comercial)</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'sale_confirmed')]</field>
+        <field name="context">{'default_notification_type': 'sale_confirmed'}</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_custom_notify_sale_confirmed"
+              name="Notificar ventas confirmadas (Comercial)"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_sale_confirmed"
+              sequence="30"/>
+
+    <!-- ACTION: Notificar ventas confirmadas (Gobierno): "Proyecto de
+         instalación gobierno" -->
+    <record id="action_custom_notify_sale_confirmed_government" model="ir.actions.act_window">
+        <field name="name">Notificar ventas confirmadas (Gobierno)</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'sale_confirmed_government')]</field>
+        <field name="context">{'default_notification_type': 'sale_confirmed_government'}</field>
+    </record>
+
+    <menuitem id="menu_custom_notify_sale_confirmed_government"
+              name="Notificar ventas confirmadas (Gobierno)"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_sale_confirmed_government"
+              sequence="31"/>
+
+    <!-- ACTION: Notificar proyectos confirmados -->
+    <record id="action_custom_notify_project_confirmed" model="ir.actions.act_window">
+        <field name="name">Notificar proyectos confirmados</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'project_confirmed')]</field>
+        <field name="context">{'default_notification_type': 'project_confirmed'}</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_custom_notify_project_confirmed"
+              name="Notificar proyectos confirmados"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_project_confirmed"
+              sequence="40"/>
+
+    <!-- ACTION: Notificar alta de SKU -->
+    <record id="action_custom_notify_sku_created" model="ir.actions.act_window">
+        <field name="name">Notificar alta de SKU</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'sku_created')]</field>
+        <field name="context">{'default_notification_type': 'sku_created'}</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_custom_notify_sku_created"
+              name="Notificar alta de SKU"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_sku_created"
+              sequence="50"/>
+
+    <!-- ACTION: Notificar revisión de crédito rechazada -->
+    <record id="action_custom_notify_credit_review_rejected" model="ir.actions.act_window">
+        <field name="name">Notificar revisión de crédito rechazada</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'credit_review_rejected')]</field>
+        <field name="context">{'default_notification_type': 'credit_review_rejected'}</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_custom_notify_credit_review_rejected"
+              name="Notificar revisión de crédito rechazada"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_credit_review_rejected"
+              sequence="60"/>
+
+    <!-- ACTION: Notificar oportunidades +2 meses sin validar crédito -->
+    <record id="action_custom_notify_credit_review_stale" model="ir.actions.act_window">
+        <field name="name">Notificar oportunidades +2 meses sin validar crédito</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'credit_review_stale')]</field>
+        <field name="context">{'default_notification_type': 'credit_review_stale'}</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_custom_notify_credit_review_stale"
+              name="Notificar oportunidades +2 meses sin validar crédito"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_credit_review_stale"
+              sequence="70"/>
+
+    <!-- ACTION: Notificar solicitud de factura -->
+    <record id="action_custom_notify_invoice_requested" model="ir.actions.act_window">
+        <field name="name">Notificar solicitud de factura</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'invoice_requested')]</field>
+        <field name="context">{'default_notification_type': 'invoice_requested'}</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_custom_notify_invoice_requested"
+              name="Notificar solicitud de factura"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_invoice_requested"
+              sequence="80"/>
+
+    <!-- ACTION: Notificar compras a proveedor confirmadas (orden de compra
+         recibida por el endpoint de TOTVS o confirmada a mano en Compras) -->
+    <record id="action_custom_notify_purchase_created" model="ir.actions.act_window">
+        <field name="name">Notificar compras a proveedor confirmadas</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'purchase_created')]</field>
+        <field name="context">{'default_notification_type': 'purchase_created'}</field>
+    </record>
+
+    <menuitem id="menu_custom_notify_purchase_created"
+              name="Notificar compras a proveedor confirmadas"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_purchase_created"
+              sequence="90"/>
+
+    <!-- ACTION: Notificar facturas de proveedor (recibidas por el endpoint
+         de TOTVS o confirmadas a mano en Contabilidad) -->
+    <record id="action_custom_notify_vendor_bill_posted" model="ir.actions.act_window">
+        <field name="name">Notificar facturas de proveedor</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'vendor_bill_posted')]</field>
+        <field name="context">{'default_notification_type': 'vendor_bill_posted'}</field>
+    </record>
+
+    <menuitem id="menu_custom_notify_vendor_bill_posted"
+              name="Notificar facturas de proveedor"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_vendor_bill_posted"
+              sequence="100"/>
+
+    <!-- ACTION: Notificar facturas de cliente (recibidas por el endpoint de
+         TOTVS o confirmadas a mano en Contabilidad) -->
+    <record id="action_custom_notify_customer_invoice_posted" model="ir.actions.act_window">
+        <field name="name">Notificar facturas de cliente</field>
+        <field name="res_model">custom.notification.recipient</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('notification_type', '=', 'customer_invoice_posted')]</field>
+        <field name="context">{'default_notification_type': 'customer_invoice_posted'}</field>
+    </record>
+
+    <menuitem id="menu_custom_notify_customer_invoice_posted"
+              name="Notificar facturas de cliente"
+              parent="menu_custom_approvers_notifications"
+              action="action_custom_notify_customer_invoice_posted"
+              sequence="110"/>
+
+</odoo>

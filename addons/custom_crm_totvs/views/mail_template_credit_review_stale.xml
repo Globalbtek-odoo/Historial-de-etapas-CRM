@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Notificación: oportunidad +2 meses sin validar crédito -->
+    <record id="mail_template_credit_review_stale" model="mail.template">
+        <field name="name">CRM: Oportunidad +2 meses sin validar crédito</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <!-- Solo los destinatarios que manda el código (email_values): en
+             Odoo 19 "Destinatarios predeterminados" viene activo y agregaba al
+             cliente/proveedor del registro. -->
+        <field name="use_default_to" eval="False"/>
+        <field name="subject">CRM - Odoo - Oportunidad +2 meses sin validar crédito - {{ object.name }}</field>
+        <field name="auto_delete" eval="False"/>
+
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif; font-size: 14px; color: #333;">
+
+                <t t-set="lead_url" t-value="'%s/odoo/leads/%s' % (object.get_base_url(), object.id)"/>
+
+                <p>Hola,</p>
+
+                <p>
+                    La oportunidad
+                    <strong><t t-out="object.name"/></strong>
+                    lleva más de 2 meses en revisión de crédito sin pasar la
+                    validación, por lo que fue movida automáticamente a
+                    <strong>Perdido</strong>.
+                </p>
+
+                <p>
+                    Cliente:
+                    <strong><t t-out="object.partner_id.display_name or ''"/></strong>
+                </p>
+
+                <p>
+                    Etapa actual:
+                    <strong><t t-out="object.stage_id.name or ''"/></strong>
+                </p>
+
+                <p>
+                    Para revisar la oportunidad, entra al siguiente link:
+                    <br/>
+                    <a t-att-href="lead_url">
+                        <t t-out="lead_url"/>
+                    </a>
+                </p>
+
+                <p>¡Saludos!</p>
+
+            </div>
+        </field>
+    </record>
+
+</odoo>

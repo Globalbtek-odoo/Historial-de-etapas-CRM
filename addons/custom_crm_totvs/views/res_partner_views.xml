@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_executive_change" model="ir.ui.view">
+        <field name="name">res.partner.form.executive.change</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="custom_crm_totvs.view_partner_form_totvs_tab"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_approve_executive_change"
+                            string="Aprobar Ejecutivo"
+                            type="object"
+                            class="btn-primary"
+                            invisible="not is_executive_change_approver or custom_executive_change_status != 'pending'"/>
+                    <button name="action_reject_executive_change"
+                            string="Rechazar Ejecutivo"
+                            type="object"
+                            invisible="not is_executive_change_approver or custom_executive_change_status != 'pending'"/>
+                </header>
+            </xpath>
+            <xpath expr="//page[@name='totvs_tab']/group[@name='totvs_vendedor']" position="inside">
+               <field name="is_executive_change_approver" invisible="1"/>
+
+                    <field name="custom_request_executive_change"
+                        string="🟢 Solicitar cambio de ejecutivo"
+                        widget="boolean_toggle"
+                        invisible="custom_executive_change_status == 'pending'"/>
+
+                    <field name="custom_proposed_executive_id"
+                        string="🟢 Nuevo ejecutivo propuesto"
+                        invisible="not custom_request_executive_change and not custom_executive_change_status"
+                        readonly="custom_executive_change_status == 'pending'"
+                        required="custom_request_executive_change"
+                        options="{'no_create': True}"/>
+
+                    <field name="custom_executive_change_status"
+                        string="🟢 Estatus cambio de ejecutivo"
+                        readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

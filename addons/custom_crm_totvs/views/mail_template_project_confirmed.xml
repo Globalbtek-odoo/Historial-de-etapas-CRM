@@ -1,0 +1,39 @@
+<odoo>
+    <record id="mail_template_project_confirmed" model="mail.template">
+        <field name="name">Venta: Proyecto confirmado</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <!-- Solo los destinatarios que manda el código (email_values): en
+             Odoo 19 "Destinatarios predeterminados" viene activo y agregaba al
+             cliente/proveedor del registro. -->
+        <field name="use_default_to" eval="False"/>
+        <field name="subject">Nueva venta confirmada {{ object.name }} y proyecto confirmado</field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif; font-size: 14px; color: #333;">
+
+                <t t-set="quote_url" t-value="'%s/odoo/sales/%s' % (object.get_base_url(), object.id)"/>
+
+                <p>Hola,</p>
+
+                <p>
+                    Se confirmó la siguiente venta
+                    <strong><t t-out="object.name"/></strong>,
+                    monto total
+                    <strong><t t-out="format_amount(object.amount_total, object.currency_id)"/></strong>.
+                </p>
+
+                <p>
+                    Link para ver la venta confirmada:
+                    <br/>
+                    <a t-att-href="quote_url">
+                        <t t-out="quote_url"/>
+                    </a>
+                </p>
+
+                <p>¡Saludos!</p>
+
+            </div>
+        </field>
+    </record>
+</odoo>

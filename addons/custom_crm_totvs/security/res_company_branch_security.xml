@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo solo deja leer las compañías activas del usuario. Para poder
+         elegir la Sucursal del cliente (res.partner.custom_branch_id) sin
+         activar cada sucursal en el selector de compañías, los empleados
+         pueden LEER las sucursales de sus compañías. Se suma (OR) a la
+         regla de Odoo; no da permiso de modificarlas. -->
+    <record id="rule_res_company_read_branches" model="ir.rule">
+        <field name="name">Empleados: leer sucursales de sus compañías</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="domain_force">['|', ('id', 'in', company_ids), ('parent_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

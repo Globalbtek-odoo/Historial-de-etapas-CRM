@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_propuesta_comercial_gobierno" model="ir.actions.report">
+        <field name="name">Propuesta comercial Gobierno</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_reportes_gobierno.propuesta_comercial_gobierno_document</field>
+        <field name="report_file">custom_reportes_gobierno.propuesta_comercial_gobierno_document</field>
+        <field name="print_report_name">object._gobierno_pdf_filename()</field>
+        <field name="paperformat_id" ref="custom_reportes_gobierno.paperformat_gobierno_carta"/>
+        <!-- Intencionalmente NO se define binding_model_id / binding_type -->
+    </record>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ocultar pestaña Contabilidad -->
+    <record id="view_partner_form_hide_accounting_tab" model="ir.ui.view">
+        <field name="name">res.partner.form.hide.accounting.tab</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='accounting']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Pestaña TOTVS -->
+    <record id="view_partner_form_totvs_tab" model="ir.ui.view">
+        <field name="name">res.partner.form.totvs.tab</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">999</field>
+        <field name="arch" type="xml">
+            <!-- Renombrar etiqueta a "RFC de la empresa" (ya no es obligatorio a nivel vista/partner) -->
+            <xpath expr="//field[@name='vat']" position="attributes">
+                <attribute name="string">RFC de la empresa</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='industry_id']" position="after">
+                <field string="🟢 Subgiro" name="custom_subindustry_id"
+                       invisible="not is_company"
+                       options="{'no_create': True}"/>
+            </xpath>
+
+            <xpath expr="//page[@name='internal_notes']" position="after">
+                <page string="🟢 TOTVS" name="totvs_tab">
+                    <group string="🟢 Interfaz" name="totvs_interfaz">
+                        <field string="🟢 Código cliente"       name="custom_customer_code" readonly="1"/>
+                        <field string="🟢 Código proveedor"     name="custom_vendor_code"/>
+                        <field string="🟢 Sucursal"             name="custom_branch_id" options="{'no_create': True}"/>
+                        <field string="🟢 Línea de crédito"     name="custom_credit_line_amount"/>
+                        <field string="🟢 Estatus de crédito"   name="custom_credit_status"/>
+                        <field string="🟢 Estatus lista negra"  name="custom_blacklist_status"/>
+                        <field string="🟢 Motivo lista negra"   name="custom_blacklist_reason"/>
+                        <field string="🟢 Cliente bloqueado"    name="custom_customer_blocked" readonly="1"/>
+                    </group>
+                    <group string="🟢 Vendedor" name="totvs_vendedor">
+                        <field string="🟢 Tipo de cliente"      name="custom_customer_type"/>
+                        <field string="🟢 Relación del cliente" name="custom_customer_relation_type"/>
+                    </group>
+                    <group string="🟢 Perfil comercial">
+                        <field string="🟢 Tamaño de la empresa" name="custom_company_size"/>
+                        <field string="🟢 Mercado"              name="custom_market"/>
+                        <field string="🟢 Ranking"              name="custom_customer_ranking"/>
+                        <field string="🟢 Grupo Empresarial"    name="custom_business_group_id"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

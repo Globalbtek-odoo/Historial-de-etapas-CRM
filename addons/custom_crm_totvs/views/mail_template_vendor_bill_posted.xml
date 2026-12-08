@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Contabilidad: factura de proveedor publicada (a mano o por el endpoint de TOTVS). -->
+    <record id="mail_template_vendor_bill_posted" model="mail.template">
+        <field name="name">Contabilidad: Factura de proveedor registrada</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <!-- Solo los destinatarios que manda el código (email_values): en
+             Odoo 19 "Destinatarios predeterminados" viene activo y agregaba al
+             cliente/proveedor del registro. -->
+        <field name="use_default_to" eval="False"/>
+
+        <field name="subject">Factura de proveedor registrada - {{ object.name }}</field>
+
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif;
+                        font-size: 14px;">
+
+                <t t-set="move_url"
+                   t-value="'%s/odoo/account.move/%s' % (object.get_base_url(), object.id)"/>
+
+                <p>Hola,</p>
+
+                <p>
+                    Se registró la factura de proveedor
+                    <strong><t t-out="object.name"/></strong>.
+                </p>
+
+                <p>
+                    Proveedor:
+                    <strong><t t-out="object.partner_id.name or ''"/></strong>
+                    <t t-if="object.ref">
+                        <br/>
+                        Folio del proveedor:
+                        <strong><t t-out="object.ref"/></strong>
+                    </t>
+                    <t t-if="object.custom_id_odoo_pv">
+                        <br/>
+                        ID odoo PV:
+                        <strong><t t-out="object.custom_id_odoo_pv"/></strong>
+                    </t>
+                    <br/>
+                    Fecha:
+                    <strong><t t-out="object.invoice_date or ''"/></strong>
+                    <br/>
+                    Total:
+                    <strong><t t-out="format_amount(object.amount_total, object.currency_id)"/></strong>
+                    <t t-if="object.invoice_origin">
+                        <br/>
+                        Origen:
+                        <strong><t t-out="object.invoice_origin"/></strong>
+                    </t>
+                    <br/>
+                    Registrada por:
+                    <strong><t t-out="ctx.get('custom_notification_source') or ''"/></strong>
+                </p>
+
+                <p>
+                    Para revisarla, entra al siguiente link:
+                    <br/>
+                    <a t-att-href="move_url"><t t-out="move_url"/></a>
+                </p>
+
+            </div>
+        </field>
+    </record>
+
+</odoo>

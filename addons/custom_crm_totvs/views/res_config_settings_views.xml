@@ -1,0 +1,37 @@
+<odoo>
+    <record id="res_config_settings_view_form_custom_crm_totvs" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.custom.crm.totvs</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Custom CRM TOTVS" name="custom_crm_totvs" groups="base.group_system">
+                    <block title="Logs">
+                        <setting string="Logs de endpoints"
+                                 help="Cuando está activo, todas las peticiones a la API (INT-xxx) se registran en la base de datos. Actívalo solo cuando necesites depurar; con el tiempo llena la base de datos.">
+                            <field name="custom_log_enabled"/>
+                        </setting>
+                        <setting string="Logs de conexión"
+                                 help="Cuando está activo, se registra en el chatter del registro de origen cada conexión que Odoo realiza hacia TOTVS (Conexiones salientes). Actívalo solo cuando necesites analizar un escenario/bug.">
+                            <field name="custom_external_conn_log_enabled"/>
+                        </setting>
+                        <setting string="Logs de notificaciones"
+                                 help="Cuando está activo, se registra en el chatter la constancia de cada notificación enviada (ventas confirmadas, proyectos confirmados, alta de SKU, revisión de crédito rechazada). No afecta el envío del correo en sí. Actívalo solo cuando necesites analizar un escenario/bug.">
+                            <field name="custom_notification_log_enabled"/>
+                        </setting>
+                    </block>
+                    <block title="Conexiones TOTVS">
+                        <setting string="Código de filial/sucursal TOTVS"
+                                 help="Código de filial (B1_FILIAL) que TOTVS espera en las conexiones salientes de productos, proyectos y pedidos de venta.">
+                            <field name="custom_totvs_filial_code"/>
+                        </setting>
+                        <setting string="Almacén/ubicación por defecto TOTVS"
+                                 help="Código de almacén (B1_LOCPAD) que se envía como ubicación por defecto de cada producto al darlo de alta en TOTVS (conexión 40).">
+                            <field name="custom_totvs_default_location_code"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

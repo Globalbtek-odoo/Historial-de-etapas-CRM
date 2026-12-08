@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="project_project_form_view_custom_fields" model="ir.ui.view">
+        <field name="name">project.project.form.custom.fields</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='settings']" position="after">
+                <page name="totvs_integration" string="🟢 TOTVS">
+                    <group>
+                        <group string="Sincronización">
+                            <field name="custom_project_code" string="🟢 Código proyecto TOTVS" readonly="1"/>
+                            <field name="custom_customer_id" string="🟢 Cliente"
+                                   context="{'show_customer_code': True}"
+                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                            <field name="custom_cost_center" string="🟢 Centro de costos"/>
+                            <field name="custom_project_status_by_quote" string="🟢 Estatus por cotización"/>
+                            <field name="custom_progress_percent" string="🟢 Porcentaje de avance (%)"/>
+                            <field name="custom_no_movement_days" string="🟢 Días sin movimiento"/>
+                            <field name="custom_customer_satisfaction_status" string="🟢 Satisfacción cliente"/>
+                            <field name="custom_incident_reported" string="🟢 Incidencia reportada"/>
+                        </group>
+                        <group string="Datos de negocio">
+                            <field name="custom_project_type" string="🟢 Tipo proyecto"/>
+                            <field name="custom_estimated_amount" string="🟢 Monto estimado"/>
+                            <field name="custom_estimated_close_date" string="🟢 Fecha estimada de cierre"/>
+                            <field name="custom_sales_probability" string="🟢 Probabilidad de venta (%)"/>
+                            <field name="custom_forecast_amount" string="🟢 Monto pronóstico"/>
+                            <field name="custom_weighted_forecast_amount" string="🟢 Monto pronóstico ponderado"/>
+                            <field name="custom_installation_required" string="🟢 Instalación requerida"/>
+                            <field name="custom_government_project" string="🟢 Proyecto gobierno"/>
+                            <field name="custom_required_documents_status" string="🟢 Estatus documentos requeridos"/>
+                            <field name="custom_technical_documents_status" string="🟢 Estatus documentos técnicos"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

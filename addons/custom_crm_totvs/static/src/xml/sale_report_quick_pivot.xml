@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.PivotView.Buttons" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_pivot_download')]/.." position="after">
+            <div t-if="quickPivots.length" class="btn-group" role="toolbar" aria-label="Reportes acceso rápido">
+                <Dropdown>
+                    <button class="btn btn-secondary o_sale_report_quick_pivot">
+                        <i class="fa fa-bolt me-1"/>Reportes acceso rápido
+                    </button>
+                    <t t-set-slot="content">
+                        <t t-foreach="quickPivots" t-as="quickPivot" t-key="quickPivot.label">
+                            <DropdownItem onSelected="() => this.onQuickPivotSelected(quickPivot)">
+                                <t t-esc="quickPivot.label"/>
+                            </DropdownItem>
+                        </t>
+                    </t>
+                </Dropdown>
+            </div>
+        </xpath>
+    </t>
+</templates>

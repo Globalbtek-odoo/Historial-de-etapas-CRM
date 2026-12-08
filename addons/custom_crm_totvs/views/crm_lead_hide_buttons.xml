@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="crm_lead_view_form_custom_hide_buttons" model="ir.ui.view">
+        <field name="name">crm.lead.form.custom.hide.won.quote.buttons</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Campo computado necesario para evaluar el invisible -->
+            <xpath expr="//form" position="inside">
+                <field name="custom_hide_won_quote_buttons" invisible="1"/>
+            </xpath>
+
+            <!-- Botón "Ganado" en el statusbar del header -->
+            <xpath expr="//button[@name='action_set_won_rainbowman']" position="attributes">
+                <attribute name="invisible" add="custom_hide_won_quote_buttons" separator=" or "/>
+            </xpath>
+
+            <!-- Botón "Nueva cotización" en el button_box -->
+            <xpath expr="//button[@name='action_sale_quotations_new']" position="attributes">
+                <attribute name="invisible" add="custom_hide_won_quote_buttons" separator=" or "/>
+            </xpath>
+
+        </field>
+    </record>
+    <record id="crm_lead_form_expected_revenue_label_custom" model="ir.ui.view">
+        <field name="name">crm.lead.form.expected.revenue.label.custom</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+
+            <!-- "Venta esperada" viene oculta mientras el registro sigue
+                 siendo Lead; se muestra siempre para poder llenarla antes
+                 de convertir a Oportunidad (donde la validación la exige). -->
+            <xpath expr="//label[@for='expected_revenue']/parent::div" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='expected_revenue']" position="attributes">
+                <attribute name="string">Venta esperada</attribute>
+                <attribute name="invisible">0</attribute>
+            </xpath>
+        </field>
+    </record>
+<record id="crm_lead_form_totvs_tab" model="ir.ui.view">
+    <field name="name">crm.lead.form.totvs.tab</field>
+    <field name="model">crm.lead</field>
+    <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+    <field name="priority">100</field>
+
+    <field name="arch" type="xml">
+        <!-- Botones de aprobación del prospecto, visibles mientras el
+             contacto siga en lista negra (Bloqueado); Aprobar/Rechazar
+             además solo para aprobadores (custom.lead.approver). -->
+        <xpath expr="//div[@name='button_box']" position="inside">
+            <field name="is_lead_approver" invisible="1"/>
+            <field name="custom_partner_blacklist_status" invisible="1"/>
+            <field name="custom_lead_approval_status" invisible="1"/>
+        </xpath>
+        <xpath expr="//header" position="inside">
+            <!-- Igual que en Cotizaciones (sale_order_views.xml): el estatus
+                 de bloqueo del contacto habilita el bloque, pero el que decide
+                 cuál de los tres botones se muestra es custom_lead_approval_status,
+                 para que "Solicitar aprobación" no conviva con "Aprobar"/"Rechazar". -->
+            <button name="action_request_lead_approval"
+                    string="Solicitar aprobación"
+                    type="object"
+                    class="btn-primary"
+                    invisible="custom_partner_blacklist_status != 'blocked' or custom_lead_approval_status not in ('not_requested', 'rejected')"/>
+            <button name="action_approve_lead"
+                    string="Aprobar prospecto"
+                    type="object"
+                    class="btn-primary"
+                    invisible="custom_partner_blacklist_status != 'blocked' or not is_lead_approver or custom_lead_approval_status != 'pending'"/>
+            <button name="action_reject_lead"
+                    string="Rechazar prospecto"
+                    type="object"
+                    invisible="custom_partner_blacklist_status != 'blocked' or not is_lead_approver or custom_lead_approval_status != 'pending'"/>
+        </xpath>
+
+        <!-- "Convertir a oportunidad" se oculta únicamente mientras el
+             contacto siga en lista negra (Bloqueado). -->
+        <xpath expr="//header/button[@type='action']" position="attributes">
+            <attribute name="invisible">type == 'opportunity' or not active or custom_partner_blacklist_status == 'blocked'</attribute>
+        </xpath>
+
+        <!-- Agrega TOTVS como última pestaña de la oportunidad -->
+        <xpath expr="//notebook" position="inside">
+            <page string="🟢 TOTVS" name="totvs_project_tab_crm">
+                <group string="PROYECTOS">
+                    <!-- Proyectos ya dados de alta en TOTVS por Admin.
+                         Comercial / Dirección; el código se llena solo. -->
+                    <field
+                        name="custom_project_id"
+                        string="🟢 Nombre del Proyecto"
+                        options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"
+                    />
+                    <field
+                        name="custom_project_code"
+                        string="🟢 Código proyecto TOTVS"
+                        readonly="1"
+                        force_save="1"
+                    />
+                    <field
+                        name="custom_service_description"
+                        string="🟢 Descripción particular del servicio"
+                        colspan="2"
+                    />
+                </group>
+                <group string="APROBACIÓN Y DATOS DE CONTACTO">
+                    <field name="custom_lead_approval_status" string="🟢 Estatus aprobación (Dirección)" readonly="1"/>
+                </group>
+                <group string="PERFIL COMERCIAL">
+                    <field name="custom_customer_type" string="🟢 Tipo de cliente"/>
+                </group>
+                <!-- "Tipo de proyecto de Gobierno" (licitación / NO licitación)
+                     quedó en el Tipo de cliente: Gobierno CON / SIN licitación. -->
+                <group string="LOGS DE ETAPAS" name="stage_history" col="1">
+                    <field name="custom_stage_history" widget="html" readonly="1" nolabel="1"/>
+                </group>
+            </page>
+        </xpath>
+    </field>
+</record>
+
+
+</odoo>

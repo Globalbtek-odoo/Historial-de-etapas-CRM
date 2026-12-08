@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="propuesta_comercial_gobierno_document">
+        <t t-name="custom_reportes_gobierno.propuesta_comercial_gobierno_document">
+            <t t-call="web.basic_layout">
+                <t t-foreach="docs" t-as="o">
+                    <t t-set="destinatario" t-value="o._gobierno_destinatario()"/>
+                    <t t-set="firma" t-value="o._gobierno_firma()"/>
+                    <t t-set="min_lumens" t-value="o._gobierno_min_lumens()"/>
+
+                    <div class="page">
+                        <div style="font-family: Arial, Helvetica, sans-serif; font-size:18px; line-height:1.6; color:#1a1a1a; text-align:justify;">
+
+                            <p style="text-align:right;">
+                                <span t-esc="o.date_order and o.date_order.strftime('%d') or ''"/> de
+                                <span t-esc="o._gobierno_mes_label()"/>
+                            </p>
+
+                            <p style="margin-top:24px; text-align:left;">
+                                Estimado(a) <strong t-esc="destinatario['name']"/><br/>
+                                <strong t-if="destinatario['function']" t-esc="destinatario['function']"/><br/>
+                                <span t-if="destinatario['ciudad_estado']" t-esc="destinatario['ciudad_estado']"/>
+                            </p>
+                            <br/>
+
+                            <p style="margin-top:16px;">
+                                Por medio de la presente, ponemos a su amable consideración la
+                                <strong>Propuesta Comercial para el Suministro de Material Eléctrico</strong>,
+                                dirigida al Municipio de <span t-if="destinatario['ciudad_estado']" t-esc="destinatario['ciudad_estado']"/>. Nuestra empresa cuenta con la
+                                experiencia, capacidad operativa y cumplimiento normativo necesarios para
+                                abastecer oportunamente materiales eléctricos de calidad, contribuyendo al
+                                correcto funcionamiento y mantenimiento de la infraestructura municipal.
+                            </p>
+                            <br/>
+
+                            <p>
+                                Todo el material suministrado cumple con las
+                                <strong>Normas Oficiales Mexicanas (NOM)</strong> aplicables, así como
+                                estándares de calidad de los fabricantes.
+                            </p>
+                            <br/>
+
+                            <p>
+                                Nuestra empresa cuenta con experiencia en el suministro de material
+                                eléctrico para entidades gubernamentales y privadas, respaldada por un
+                                equipo técnico capacitado y alianzas con marcas reconocidas.
+                            </p>
+                            <br/> 
+
+                            <p>
+                                Ponemos a su consideración, diferentes alternativas de luminarias.
+                            </p>
+                            <br/> 
+
+                            <p>
+                                Ponemos a su disposición, <span t-esc="len(o.order_line.filtered(lambda l: not l.display_type))"/>
+                                opciones de luminarias, que superan los
+                                <span t-esc="'{:,}'.format(min_lumens) if min_lumens else '27,000'"/> lúmenes.
+                                Buscando contar con mayor iluminación con menor consumo de energía.
+                            </p>
+                            <br/>
+                            
+                            <table style="width:100%; border-collapse:collapse; margin-top:20px; font-size:18px;">
+                                <thead>
+                                    <tr style="background-color:#002060; color:white;">
+                                        <th style="padding:6px; border:1px solid #ccc;">Opción</th>
+                                        <th style="padding:6px; border:1px solid #ccc;">Cantidad</th>
+                                        <th style="padding:6px; border:1px solid #ccc;">Unidad</th>
+                                        <th style="padding:6px; border:1px solid #ccc;">Descripción</th>
+                                        <th style="padding:6px; border:1px solid #ccc;">P.U.</th>
+                                        <th style="padding:6px; border:1px solid #ccc;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.order_line.filtered(lambda l: not l.display_type)" t-as="line">
+                                        <td style="padding:6px; border:1px solid #ccc; text-align:center;" t-esc="line_index + 1"/>
+                                        <td style="padding:6px; border:1px solid #ccc; text-align:center;" t-esc="line.product_uom_qty"/>
+                                        <td style="padding:6px; border:1px solid #ccc; text-align:center;" t-esc="line.product_uom_id.name"/>
+                                        <td style="padding:6px; border:1px solid #ccc;" t-esc="line.name"/>
+                                        <td style="padding:6px; border:1px solid #ccc; text-align:right;" t-esc="'{:,.2f}'.format(line._custom_price_in_order_currency())"/>
+                                        <td style="padding:6px; border:1px solid #ccc; text-align:right;" t-esc="'{:,.2f}'.format(line.price_subtotal)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <br/>
+
+                            <h4 style="margin-top:24px; font-weight:bold; font-size:19px; color:#0b3d6e;">CONDICIONES COMERCIALES</h4>
+                            <p style="margin:0;">- Precios Unitarios en PESOS MEXICANOS, no incluyen IVA. Válidos únicamente en esta cotización.</p>
+                            <p style="margin:0;">- Tiempo de entrega, previa revisión del stock en el momento.</p>
+                            <p style="margin:0;">- Tiempo de validez de la propuesta 15 DÍAS.</p>
+                            <p style="margin:0;">- Condiciones de Pago: 50% de anticipo / 50% contra aviso de entrega.</p>
+                            <br/>
+
+                            <p style="margin-top:16px;">
+                                Agradecemos la oportunidad de participar como proveedor de
+                                <span t-esc="destinatario['name']"/>, quedando a su disposición para
+                                ampliar o aclarar cualquier información contenida en la presente propuesta.
+                            </p>
+                            <br/> 
+
+                            <div style="margin-top:60px; text-align:left;">
+                                <p t-esc="firma['name']" style="margin-bottom:0; font-weight:bold;"/>
+                                <p t-if="firma['function']" t-esc="firma['function']" style="margin:0;"/>
+                                <p style="margin:0;">Diagnosis y Consultoría Energética</p>
+                                <p style="margin:0;">8130 857395</p>
+                                <p t-if="firma['email']" t-esc="firma['email']" style="margin:0;"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

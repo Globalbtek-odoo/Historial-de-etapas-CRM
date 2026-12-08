@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- "barcode" (y "default_code"/SKU) sólo existen en el arch de
+         product_template_only_form_view (variante única) — no en
+         product_template_form_view, que es la vista base que hereda ese
+         formulario. Ver product_views.xml, que ancla default_code en la
+         misma vista "only" por la misma razón. -->
+    <record id="product_template_form_view_custom_fields" model="ir.ui.view">
+        <field name="name">product.template.form.custom.fields</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+
+            <!-- Todos los campos custom (🟢) van debajo de "Código de barras"
+                 (que a su vez va justo debajo de "SKU"/default_code). -->
+            <xpath expr="//field[@name='barcode']" position="after">
+
+                <label for="custom_tes_group_te_id" string="🟢 TES entrada (TE)"/>
+                <div>
+                    <field name="custom_tes_group_te_id"
+                           options="{'no_create': True, 'no_open': True}"/>
+                </div>
+
+                <label for="custom_tes_group_ts_id" string="🟢 TES salida (TS)"/>
+                <div>
+                    <field name="custom_tes_group_ts_id"
+                           options="{'no_create': True, 'no_open': True}"/>
+                </div>
+
+                <label for="custom_product_group" string="🟢 Grupo TOTVS"/>
+                <div>
+                    <field name="custom_product_group"/>
+                </div>
+
+                <label for="custom_vendor_type" string="🟢 Tipo de proveedor"/>
+                <div>
+                    <field name="custom_vendor_type" required="1"/>
+                </div>
+
+                <label for="custom_intermediary_vendor"
+                       string="🟢 Proveedor intermediario"
+                       invisible="custom_vendor_type != 'intermediary'"/>
+                <div invisible="custom_vendor_type != 'intermediary'">
+                    <field name="custom_intermediary_vendor"/>
+                </div>
+
+                <!-- Sin el widget res_partner_many2one: ese es el que agrega
+                     resultados de internet al buscar clientes. Sin creación
+                     rápida: el contacto necesita su Código proveedor, que se
+                     captura en el formulario. -->
+                <label for="custom_vendor_id" string="🟢 Código proveedor"/>
+                <div>
+                    <field name="custom_vendor_id"
+                           required="1"
+                           context="{'show_vendor_code': True, 'default_supplier_rank': 1, 'res_partner_search_mode': 'supplier'}"
+                           options="{'no_quick_create': True, 'no_open': True}"/>
+                </div>
+
+                <label for="custom_brand_name" string="🟢 Marca"/>
+                <div>
+                    <field name="custom_brand_name"/>
+                </div>
+
+                <label for="custom_CRM_product_code" string="🟢 CRMCode"/>
+                <div>
+                    <field name="custom_CRM_product_code" readonly="1"/>
+                </div>
+
+                <label for="custom_part_number" string="🟢 Número de parte"/>
+                <div>
+                    <field name="custom_part_number"/>
+                </div>
+
+                <label for="custom_vendor_unit_cost" string="🟢 Costo unitario proveedor"/>
+                <div>
+                    <field name="custom_vendor_unit_cost"/>
+                </div>
+
+                <label for="custom_vendor_cost_currency" string="🟢 Moneda costo proveedor"/>
+                <div>
+                    <field name="custom_vendor_cost_currency"/>
+                </div>
+
+                <label for="custom_customer_price_currency_id" string="🟢 Moneda precio cliente"/>
+                <div>
+                    <field name="custom_customer_price_currency_id"
+                           options="{'no_create': True, 'no_open': True}"/>
+                </div>
+
+                <label for="description" string="🟢 Descripción"/>
+                <div>
+                    <field name="description"/>
+                </div>
+
+                <label for="custom_status" string="🟢 Estatus"/>
+                <div>
+                    <field name="custom_status" readonly="1"/>
+                </div>
+                <label for="custom_warehouse_id" string="🟢 Almacén"/>
+                <div>
+                    <field name="custom_warehouse_id"
+
+                           options="{'no_create': True, 'no_open': True}"/>
+                </div>
+
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- El tab "general_information" y taxes_id/supplier_taxes_id sí viven
+         en la vista base product_template_form_view. -->
+    <record id="product_template_form_view_custom_taxes" model="ir.ui.view">
+        <field name="name">product.template.form.custom.taxes</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+
+            <!-- "Impuestos de venta" (taxes_id) e "Impuestos de compra"
+                 (supplier_taxes_id) se mueven (no se duplican, ver
+                 position="move") a una sección nueva "Impuestos" debajo de
+                 "Notas", y quedan de solo lectura. -->
+            <xpath expr="//page[@name='general_information']" position="inside">
+                <group string="Impuestos" name="custom_totvs_taxes_group">
+                    <xpath expr="//field[@name='taxes_id']" position="move"/>
+                    <xpath expr="//field[@name='supplier_taxes_id']" position="move"/>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='taxes_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='supplier_taxes_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

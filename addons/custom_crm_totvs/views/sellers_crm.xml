@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_custom_seller" model="ir.ui.view">
+        <field name="name">crm.lead.form.custom.seller</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Insertar después del campo 'user_id' (Vendedor) -->
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="custom_seller"
+                       string="🟢 Vendedor lista completa"
+                       widget="many2one"
+                       domain="[('custom_is_seller', '=', True)]"
+                       options="{'no_create': True, 'no_open': True}"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

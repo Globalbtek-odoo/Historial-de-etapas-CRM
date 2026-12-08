@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_calendar_event_form_inherit_checkin" model="ir.ui.view">
+        <field name="name">calendar.event.form.inherit.checkin</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="inside">
+                <field name="custom_checkin_done"           invisible="1"/>
+                <field name="custom_checkout_done"          invisible="1"/>
+                <field name="custom_checkin_evidence_done"  invisible="1"/>
+                <field name="custom_checkout_evidence_done" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//header" position="inside">
+
+                <!-- Check-in: solo si no hay checkin y el registro está guardado -->
+                <button name="action_open_checkin_geo"
+                        string="🟢 Check-in"
+                        type="object"
+                        class="btn-secondary"
+                        confirm="¿Confirmas el Check-in? Se registrará tu ubicación actual."
+                        invisible="custom_checkin_done or not id"/>
+
+                <!-- Evidencia de checkin: si hizo checkin pero aún no subió foto -->
+                <button name="action_open_evidence_wizard"
+                        string="🟢 Evidencia"
+                        type="object"
+                        class="btn-primary"
+                        invisible="not custom_checkin_done or custom_checkin_evidence_done"/>
+
+                <!-- Check-out: solo si hizo checkin Y ya subió evidencia del checkin -->
+                <button name="action_open_checkout_geo"
+                        string="🟢 Check-out"
+                        type="object"
+                        class="btn-secondary"
+                        confirm="¿Confirmas el Check-out? Se registrará tu ubicación actual."
+                        invisible="not custom_checkin_evidence_done or custom_checkout_done"/>
+
+                <!-- Evidencia de checkout: si hizo checkout pero aún no subió foto -->
+                <button name="action_open_evidence_wizard"
+                        string="🟢 Evidencia"
+                        type="object"
+                        class="btn-primary"
+                        invisible="not custom_checkout_done or custom_checkout_evidence_done"/>
+
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="🟢 Visita presencial" name="page_checkin">
+
+                    <group string="Check-in">
+                        <group>
+                            <field name="custom_checkin_date" string="🟢 Fecha Check-in"    readonly="1"/>
+                            <field name="custom_checkin_user_id" string="🟢 Check-in por" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="custom_checkin_lat" string="🟢 Latitud Check-in" readonly="1"/>
+                            <field name="custom_checkin_lng" string="🟢 Longitud Check-in" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Check-out">
+                        <group>
+                            <field name="custom_checkout_date" string="🟢 Fecha Check-out"    readonly="1"/>
+                            <field name="custom_checkout_user_id" string="🟢 Check-out por" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="custom_checkout_lat" string="🟢 Latitud Check-out" readonly="1"/>
+                            <field name="custom_checkout_lng" string="🟢 Longitud Check-out" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Evidencias">
+                        <field name="custom_evidence_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="custom_capture_date" string="🟢 Fecha de captura"/>
+                                <field name="custom_uploaded_by" string="🟢 Subido por"/>
+                                <field name="custom_name" string="🟢 Descripción"/>
+                                <field name="custom_image" string="🟢 Imagen"
+                                       widget="image"
+                                       options="{'size': [80, 80]}"/>
+                            </list>
+                        </field>
+                    </group>
+
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Vista lista: Reporte Geolocalización Evidencia -->
+    <record id="view_calendar_event_geo_report_list" model="ir.ui.view">
+        <field name="name">calendar.event.geo.report.list</field>
+        <field name="model">calendar.event</field>
+        <field name="arch" type="xml">
+            <list string="Geolocalización y evidencia" create="false" delete="false">
+                <field name="name"                   string="Evento"/>
+                <field name="start"                  string="Fecha inicio"/>
+                <field name="stop"                   string="Fecha fin"/>
+                <field name="location"               string="Ubicación"/>
+                <field name="custom_checkin_date"    string="Check-in fecha"/>
+                <field name="custom_checkin_lat"     string="Check-in lat"/>
+                <field name="custom_checkin_lng"     string="Check-in lng"/>
+                <field name="custom_checkout_date"   string="Check-out fecha"/>
+                <field name="custom_checkout_lat"    string="Check-out lat"/>
+                <field name="custom_checkout_lng"    string="Check-out lng"/>
+                <field name="custom_checkin_user_id" string="Vendedor"/>
+                <button name="action_ver_evento"
+                        string="Ver evento"
+                        type="object"
+                        class="btn-primary btn-sm"/>
+                <button name="action_open_in_maps_checkin"
+                        string="Mapa Check-in"
+                        type="object"
+                        class="btn-secondary btn-sm"/>
+                <button name="action_open_in_maps_checkout"
+                        string="Mapa Check-out"
+                        type="object"
+                        class="btn-secondary btn-sm"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Acción para abrir el reporte -->
+    <record id="action_calendar_geo_report" model="ir.actions.act_window">
+        <field name="name">Geolocalización evidencia</field>
+        <field name="res_model">calendar.event</field>
+        <field name="view_mode">list,form</field>
+        <field name="views">[(ref('view_calendar_event_geo_report_list'), 'list')]</field>
+        <field name="domain">[('custom_checkin_date', '!=', False)]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <!-- Menú Reportes + sub-item -->
+    <menuitem id="menu_calendar_reports"
+              name="🟢 Reportes"
+              parent="calendar.mail_menu_calendar"
+              sequence="90"/>
+
+    <menuitem id="menu_calendar_geo_report"
+              name="Geolocalización evidencia"
+              parent="menu_calendar_reports"
+              action="action_calendar_geo_report"
+              sequence="10"/>
+
+</odoo>

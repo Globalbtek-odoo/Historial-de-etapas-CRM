@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_move_form_inherit_custom_serie" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.custom.serie</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Mostrar Serie debajo de Referencia de factura -->
+            <xpath expr="(//field[@name='ref'])[1]" position="after">
+                <field
+                    name="custom_serie"
+                    string="🟢 Serie"
+                    invisible="move_type not in ('in_invoice', 'in_refund')"
+                />
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

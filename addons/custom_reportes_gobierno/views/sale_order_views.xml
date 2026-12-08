@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_gobierno_reports" model="ir.ui.view">
+        <field name="name">sale.order.form.gobierno.reports</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_confirm']" position="before">
+                <button name="action_download_gobierno_pdf"
+                        type="object"
+                        string="Propuesta comercial"
+                        icon="fa-file-pdf-o"
+                       />
+                <button name="action_download_gobierno_xlsx"
+                        type="object"
+                        string="Excel - Cotización"
+                        icon="fa-file-excel-o"
+                        />
+            </xpath>
+        </field>
+    </record>
+</odoo>
