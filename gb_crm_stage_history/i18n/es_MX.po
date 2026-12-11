@@ -1,0 +1,42 @@
+# Translation of Odoo Server.
+# Module: gb_crm_stage_history
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Language: es_MX\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: gb_crm_stage_history
+#: model:ir.model.fields,field_description:gb_crm_stage_history.field_crm_lead__gb_stage_history
+#: model_terms:ir.ui.view,arch_db:gb_crm_stage_history.crm_lead_form_stage_history
+msgid "Stage History"
+msgstr "Historial de etapas"
+
+#. module: gb_crm_stage_history
+#: model:ir.model.fields,help:gb_crm_stage_history.field_crm_lead__gb_stage_history
+msgid "Stage changes recorded by Odoo. Read-only."
+msgstr "Historial de cambios de etapa registrado por Odoo. Solo lectura."
+
+#. module: gb_crm_stage_history
+#: code:addons/gb_crm_stage_history/models/crm_stage_history.py:0
+msgid "Date and time"
+msgstr "Fecha"
+
+#. module: gb_crm_stage_history
+#: code:addons/gb_crm_stage_history/models/crm_stage_history.py:0
+msgid "Stage"
+msgstr "Etapa"
+
+#. module: gb_crm_stage_history
+#: code:addons/gb_crm_stage_history/models/crm_stage_history.py:0
+msgid "No recorded date"
+msgstr "Sin fecha registrada"
+
+#. module: gb_crm_stage_history
+#: code:addons/gb_crm_stage_history/models/crm_stage_history.py:0
+msgid "No stage changes have been recorded."
+msgstr "No hay cambios de etapa registrados."
+

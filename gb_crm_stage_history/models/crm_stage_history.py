@@ -10,10 +10,10 @@ class CrmLead(models.Model):
     _inherit = 'crm.lead'
 
     gb_stage_history = fields.Html(
-        string='Logs de etapas',
+        string='Stage History',
         compute='_compute_gb_stage_history',
         compute_sudo=False,
-        help='Historial de cambios de etapa registrado por Odoo. Solo lectura.',
+        help='Stage changes recorded by Odoo. Read-only.',
     )
 
     @api.depends('stage_id', 'message_ids.tracking_value_ids', 'message_ids.date')
@@ -55,8 +55,8 @@ class CrmLead(models.Model):
                 format_date=lambda date: format_datetime(
                     self.env, date, tz=self.env.context.get('tz') or False,
                 ),
-                date_label=self.env._('Fecha'),
-                stage_label=self.env._('Etapa'),
-                unknown_date=self.env._('Sin fecha registrada'),
-                empty_message=self.env._('No hay cambios de etapa registrados.'),
+                date_label=self.env._('Date and time'),
+                stage_label=self.env._('Stage'),
+                unknown_date=self.env._('No recorded date'),
+                empty_message=self.env._('No stage changes have been recorded.'),
             )

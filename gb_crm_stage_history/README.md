@@ -1,49 +1,110 @@
-# CRM Stage History | Globalbtek
-Odoo 20.0 · GPL-3 · Fila 1 del inventario de funcionalidades.
+# Historial de etapas CRM | Globalbtek
+
+**Odoo 20.0** · Versión 20.0.1.3.0 · Licencia GPL-3
+
+![Historial de etapas CRM — portada](static/description/portada_crm.png)
+
+## ¿Qué hace este módulo?
+
+Agrega una pestaña **Historial de etapas** dentro del formulario de cada
+oportunidad del CRM, para consultar cronológicamente las etapas recorridas
+y la fecha y hora de entrada cuando está registrada.
+
+## Beneficios
+
+- Consulta el historial sin buscar manualmente los movimientos en el chatter.
+- Identifica las fechas de avance del proceso comercial.
+- Conserva los registros de cada transición, incluso cuando la oportunidad
+  regresa a una etapa anterior.
+- No muestra etapas que la oportunidad no haya visitado.
+- Se integra con el seguimiento estándar de Odoo 20. No requiere TOTVS,
+  conexiones externas ni configurar un flujo nuevo.
+- Respetando los accesos a la oportunidad y a sus mensajes, presenta los datos
+  disponibles en una tabla de solo lectura.
+
+## Demostración
+
+Las imágenes siguientes contienen recortes de la prueba real del módulo
+efectuada en una instancia local de Odoo 20.
+
+### 1. Abre el flujo del CRM
+
+Entra a **CRM → Ventas → Mi flujo** y crea una oportunidad de demostración.
+
+![Flujo CRM](static/description/flujo_crm.png)
+
+### 2. Mueve la oportunidad
+
+Cambia su etapa de **Nuevo** a **Calificado** y luego a **Ganado**.
+
+### 3. Consulta el historial
+
+Abre la oportunidad y selecciona la pestaña **Historial de etapas**.
+En el ejemplo, los movimientos de la tabla corresponden a los cambios
+registrados en el chatter.
+
+![Historial y chatter](static/description/historial_real.png)
+
+### 4. Comprueba el seguimiento
+
+Regresa una oportunidad a una etapa anterior para comprobar que aparece
+una nueva entrada, sin borrar las anteriores.
+
+![Pasos para comprobar el seguimiento](static/description/pasos_crm.png)
+
+## Ejemplo de resultado
+
+| Fecha | Etapa |
+|---|---|
+| Sin fecha registrada | Nuevo |
+| 10/12/2026 20:25:16 | Calificado |
+| 10/12/2026 20:25:39 | Ganado |
+
+El historial solo incluye datos estructurados disponibles. Si la primera
+entrada conocida no tiene fecha registrada, no se inventa una fecha.
+Los cambios anteriores a la activación de Discuss Tracking pueden no estar
+disponibles en el historial.
 
 ## Instalación
-1. Descomprimir el módulo en una ruta de addons personalizada.
-2. Reiniciar Odoo, activar modo desarrollador en Aplicaciones y actualizar la lista.
-3. Instalar **CRM Stage History** (requiere CRM, Mail y el módulo estándar Discuss Tracking (mail_tracking)).
 
-## Funcionamiento
-En CRM, abre una oportunidad o lead y selecciona la pestaña **Historial de etapas**.
-Se muestran la fecha de entrada y el nombre histórico de cada etapa a partir del
-seguimiento nativo de Odoo (mail.tracking.value). Conserva las transiciones
-repetidas y orden cronológico. Si la primera etapa conocida no tiene fecha de
-entrada registrada, se presenta como “Sin fecha registrada”. No inventa eventos,
-no rellena etapas no visitadas y no modifica datos; también lee cambios previos
-a la instalación si existen registros estructurados en mail.tracking.value. No incluye TOTVS, roles ni APIs.
+### Requisitos
 
-Extraído de custom_crm_totvs/models/crm_stage_history.py y
-utils/crm_stage_history.py del ZIP original. El campo nuevo es gb_stage_history.
-La vista estándar de CRM recibe su propia pestaña.
+- Odoo 20.0 en una instalación local o una plataforma que permita módulos Python.
+- Dependencias estándar: CRM (`crm`), Mensajería (`mail`) y Discuss Tracking
+  (`mail_tracking`).
 
-## Prueba de aceptación
-Crear una oportunidad, cambiar A → B → A y reabrir la pestaña. Verificar orden,
-dos cambios registrados, primera etapa sin fecha si no hubo registro inicial,
-y permisos normales de acceso al lead. Cambiar zona horaria para comprobar
-la presentación de fechas. Los datos sin tracking no son recuperables.
+### Procedimiento
 
-Validado mediante análisis estático y pruebas unitarias de la función de historial.
-La instalación y la UI todavía requieren prueba en una base Odoo 20.
-No se recomienda instalar con custom_crm_totvs si se quiere evitar vistas redundantes.
+1. Copia la carpeta `gb_crm_stage_history` directamente en tu ruta de addons
+   personalizados, sin carpetas intermedias.
+2. Comprueba que la ruta esté en `addons_path` de la configuración de Odoo.
+3. Reinicia Odoo.
+4. Activa el modo desarrollador y actualiza la lista de aplicaciones.
+5. Busca **Historial de etapas CRM** (o `gb_crm_stage_history`) y actívalo.
+   Si ya está instalado, selecciona **Actualizar**.
+6. Abre una oportunidad de CRM y verifica la pestaña **Historial de etapas**.
 
-Versión objetivo 20.0: se revisaron el formulario CRM, el modelo de ventas y
-los campos estándar accesibles en la rama pública 20.0. El código del proyecto
-original era de la versión 19; no implica compatibilidad certificada con 20.0.
-Antes de marketplace, ejecutar las pruebas de instalación en Odoo 20.0.
+No utilices la opción de importar un ZIP desde Aplicaciones, porque este módulo
+contiene lógica Python.
 
-## Cambio 20.0.1.1.0
-Odoo 20 movió el modelo mail.tracking.value y el campo
-mail.message.tracking_value_ids al módulo estándar mail_tracking.
-Se agregó la dependencia explícita para que el instalador cargue dichos campos
-antes de registrar la vista y sus campos computados. No se requiere un módulo
-de terceros. No se analizan mensajes HTML anteriores a la activación de
-mail_tracking: solo se muestran las transiciones estructuradas que existan.
-No se eliminan mensajes ni datos existentes.
+## Archivos de publicación
 
-Instalar colocando gb_crm_stage_history directamente en la carpeta configurada
-en addons_path, no mediante "Importar módulo" (la app requiere Python).
-Reemplazar los archivos del módulo anterior, reiniciar Odoo, actualizar la lista
-de aplicaciones y activar; si ya está instalado, actualizar.
+- `static/description/index.html`: ficha comercial en español.
+- `static/description/icon.png`: icono de la app.
+- `static/description/portada_crm.png`: imagen de portada.
+- `static/description/flujo_crm.png`, `historial_real.png`, `pasos_crm.png`:
+  imágenes de la demostración.
+- `__manifest__.py`: metadatos del módulo y ruta de la portada.
+- `PUBLICACION.md`: pasos para registrar el repositorio.
+
+Esta edición entrega la presentación completa en español. La política oficial
+de Odoo Apps requiere que la ficha y las capturas para la tienda estén en
+inglés; verifica las reglas antes de publicar este material en el Marketplace.
+
+## Compatibilidad y autor
+
+Módulo desarrollado por **Globalbtek**. La lógica fue probada en una instancia
+local de Odoo 20.0 en la revisión 20.0.1.1.0; la edición actual incorpora
+documentación, traducciones y material comercial, sin modificar la lógica de
+consulta. La primera instalación y la actualización de esta revisión deben
+probarse en tu ambiente de pruebas antes de distribuirla.
