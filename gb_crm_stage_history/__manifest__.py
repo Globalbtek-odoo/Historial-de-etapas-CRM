@@ -1,7 +1,7 @@
 {
     'name': 'Historial de etapas CRM',
-    'version': '20.0.1.3.0',
-    'summary': 'Consulta el historial cronológico de etapas de oportunidades del CRM',
+    'version': '20.0.1.4.0',
+    'summary': 'Consulta el historial cronologico de etapas de oportunidades del CRM',
     'category': 'Sales/CRM',
     'author': 'Globalbtek',
     'license': 'GPL-3',
