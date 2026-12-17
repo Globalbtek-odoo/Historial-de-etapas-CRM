@@ -1,6 +1,6 @@
 {
     'name': 'Historial de etapas CRM',
-    'version': '20.0.1.4.0',
+    'version': '20.0.1.5.0',
     'summary': 'Consulta el historial cronologico de etapas de oportunidades del CRM',
     'category': 'Sales/CRM',
     'author': 'Globalbtek',

@@ -1,6 +1,6 @@
 # Historial de etapas CRM | Globalbtek
 
-**Odoo 20.0** | Version 20.0.1.4.0 | Licencia GPL-3
+**Odoo 20.0** | Version 20.0.1.5.0 | Licencia GPL-3
 
 ![Historial de etapas CRM - portada](static/description/portada_crm.png)
 
@@ -17,8 +17,8 @@ y la fecha y hora de entrada cuando esta registrada.
 - Conserva los registros de cada transicion, incluso cuando la oportunidad
   regresa a una etapa anterior.
 - No muestra etapas que la oportunidad no haya visitado.
-- Se integra con el seguimiento estandar de Odoo 20. No requiere TOTVS,
-  conexiones externas ni configurar un flujo nuevo.
+- Se integra con el seguimiento estandar de Odoo 20 sin modificar el flujo
+  comercial existente.
 - Respetando los accesos a la oportunidad y a sus mensajes, presenta los datos
   disponibles en una tabla de solo lectura.
 
@@ -113,3 +113,8 @@ probarse en tu ambiente de pruebas antes de distribuirla.
 
 - Textos personalizados y material comercial sin acentos.
 - Se conserva la logica de consulta y los identificadores tecnicos.
+
+## Cambios en 20.0.1.5.0
+
+- Redaccion y documentacion generalizadas para cualquier empresa.
+- Sin cambios en la funcionalidad ni en los identificadores tecnicos.
